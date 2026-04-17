@@ -18,12 +18,12 @@ class GlobalState:
 
     def recover_host(self, host: str) -> None:
         """Remove ``host`` from list of failed hosts."""
-        self.failed_hosts.discard(host)
+        pass
 
     def reset_failed_hosts(self) -> None:
         """Reset failed hosts and make all hosts available for future tasks."""
-        self.failed_hosts = set()
+        pass
 
     def dict(self) -> Dict[str, Any]:
         """Return a dictionary representing the object."""
-        return {item: getattr(self, item) for item in GlobalState.__slots__}
+        pass

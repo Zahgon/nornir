@@ -15,27 +15,13 @@ from nornir.core.state import GlobalState
 def load_inventory(
     config: Config,
 ) -> Inventory:
-    InventoryPluginRegister.auto_register()
-    inventory_plugin = InventoryPluginRegister.get_plugin(config.inventory.plugin)
-    inv = inventory_plugin(**config.inventory.options).load()
-
-    if config.inventory.transform_function:
-        TransformFunctionRegister.auto_register()
-        transform_function = TransformFunctionRegister.get_plugin(
-            config.inventory.transform_function
-        )
-        for h in inv.hosts.values():
-            transform_function(h, **(config.inventory.transform_function_options or {}))
-
-    return inv
+    pass
 
 
 def load_runner(
     config: Config,
 ) -> RunnerPlugin:
-    RunnersPluginRegister.auto_register()
-    runner_plugin = RunnersPluginRegister.get_plugin(config.runner.plugin)
-    return runner_plugin(**config.runner.options)
+    pass
 
 
 def InitNornir(
@@ -56,20 +42,4 @@ def InitNornir(
     Returns:
         :obj:`nornir.core.Nornir`: fully instantiated and configured
     """
-    ConnectionPluginRegister.auto_register()
-
-    if config_file:
-        config = Config.from_file(config_file, **kwargs)
-    else:
-        config = Config.from_dict(**kwargs)
-
-    data = GlobalState(dry_run=dry_run)
-
-    config.logging.configure()
-
-    return Nornir(
-        inventory=load_inventory(config),
-        runner=load_runner(config),
-        config=config,
-        data=data,
-    )
+    pass

@@ -19,8 +19,7 @@ class PluginRegister(Generic[T]):
         self._entry_point = entry_point
 
     def auto_register(self) -> None:
-        for entry_point in metadata.entry_points(group=self._entry_point):
-            self.register(entry_point.name, entry_point.load())
+        pass
 
     def register(self, name: str, plugin: T) -> None:
         """Registers a plugin with a specified name
@@ -52,13 +51,11 @@ class PluginRegister(Generic[T]):
         Raises:
             :obj:`nornir.core.exceptions.PluginNotRegistered`
         """
-        if name not in self.available:
-            raise PluginNotRegistered(f"plugin {name!r} is not registered")
-        self.available.pop(name)
+        pass
 
     def deregister_all(self) -> None:
         """Deregisters all registered plugins"""
-        self.available = {}
+        pass
 
     def get_plugin(self, name: str) -> T:
         """Fetches the plugin by name if already registered
@@ -69,6 +66,4 @@ class PluginRegister(Generic[T]):
         Raises:
             :obj:`nornir.core.exceptions.PluginNotRegistered`
         """
-        if name not in self.available:
-            raise PluginNotRegistered(f"plugin {name!r} is not registered")
-        return self.available[name]
+        pass

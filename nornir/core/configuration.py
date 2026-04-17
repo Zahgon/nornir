@@ -35,23 +35,7 @@ class Parameter(Generic[T]):
         self.default = default or self.type()
 
     def resolve(self, value: Optional[T]) -> T:
-        v: Optional[Any] = value
-        if value is None:
-            t = os.environ.get(self.envvar)
-            if self.type is bool and t:
-                v = t in ["true", "True", "1", "yes"]
-            elif self.type is str and t:
-                v = t
-            elif t:
-                v = ast.literal_eval(t) if t is not None else None
-
-        if v is None:
-            v = self.default
-
-        if not isinstance(v, self.type):
-            raise TypeError(f"Expected type {self.type}, got {type(v)}")
-
-        return v
+        pass
 
 
 class SSHConfig:
@@ -64,7 +48,7 @@ class SSHConfig:
         self.config_file = self.Parameters.config_file.resolve(config_file)
 
     def dict(self) -> Dict[str, Any]:
-        return {"config_file": self.config_file}
+        pass
 
 
 class InventoryConfig:
@@ -95,12 +79,7 @@ class InventoryConfig:
         )
 
     def dict(self) -> Dict[str, Any]:
-        return {
-            "plugin": self.plugin,
-            "options": self.options,
-            "transform_function": self.transform_function,
-            "transform_function_options": self.transform_function_options,
-        }
+        pass
 
 
 class LoggingConfig:
@@ -134,66 +113,10 @@ class LoggingConfig:
         self.loggers = self.Parameters.loggers.resolve(loggers)
 
     def dict(self) -> Dict[str, Any]:
-        return {
-            "enabled": self.enabled,
-            "level": self.level,
-            "log_file": self.log_file,
-            "format": self.format,
-            "to_console": self.to_console,
-            "loggers": self.loggers,
-        }
+        pass
 
     def configure(self) -> None:
-        if not self.enabled:
-            return
-
-        root_logger = logging.getLogger()
-        if root_logger.hasHandlers() or root_logger.level != logging.WARNING:
-            msg = (
-                "Native Python logging configuration has been detected, but Nornir "
-                "logging is enabled too. "
-                "This can lead to unexpected logging results. "
-                "Please set logging.enabled config to False "
-                "to disable automatic Nornir logging configuration. Refer to "
-                "https://nornir.readthedocs.io/en/stable/configuration/index.html#logging"
-            )
-            warnings.warn(msg, ConflictingConfigurationWarning)
-
-        formatter = logging.Formatter(self.format)
-        # log INFO and DEBUG to stdout
-        stdout_handler = logging.StreamHandler(sys.stdout)
-        stdout_handler.setFormatter(formatter)
-        stdout_handler.setLevel(logging.DEBUG)
-        stdout_handler.addFilter(lambda record: record.levelno <= logging.INFO)
-        # log WARNING, ERROR and CRITICAL to stderr
-        stderr_handler = logging.StreamHandler(sys.stderr)
-        stderr_handler.setFormatter(formatter)
-        stderr_handler.setLevel(logging.WARNING)
-
-        for logger_name in self.loggers:
-            logger_ = logging.getLogger(logger_name)
-            logger_.propagate = False
-            logger_.setLevel(self.level)
-            if logger_.hasHandlers():
-                # Don't add handlers if some handlers are already attached to the logger
-                # This is crucial to avoid duplicate handlers
-                # Alternative would be to clear all handlers and reconfigure them
-                # with Nornir
-                # There are several situations this branch can be executed:
-                # multiple calls to InitNornir,
-                # logging.config.dictConfig configuring 'nornir' logger, etc.
-                # The warning is not emitted in this scenario
-                continue
-            if self.log_file:
-                handler = logging.handlers.RotatingFileHandler(
-                    str(Path(self.log_file)), maxBytes=1024 * 1024 * 10, backupCount=20
-                )
-                handler.setFormatter(formatter)
-                logger_.addHandler(handler)
-
-            if self.to_console:
-                logger_.addHandler(stdout_handler)
-                logger_.addHandler(stderr_handler)
+        pass
 
 
 class RunnerConfig:
@@ -210,10 +133,7 @@ class RunnerConfig:
         self.options = self.Parameters.options.resolve(options)
 
     def dict(self) -> Dict[str, Any]:
-        return {
-            "plugin": self.plugin,
-            "options": self.options,
-        }
+        pass
 
 
 class CoreConfig:
@@ -226,9 +146,7 @@ class CoreConfig:
         self.raise_on_error = self.Parameters.raise_on_error.resolve(raise_on_error)
 
     def dict(self) -> Dict[str, Any]:
-        return {
-            "raise_on_error": self.raise_on_error,
-        }
+        pass
 
 
 class Config:
@@ -267,14 +185,7 @@ class Config:
         runner: Optional[Dict[str, Any]] = None,
         user_defined: Optional[Dict[str, Any]] = None,
     ) -> "Config":
-        return cls(
-            inventory=InventoryConfig(**inventory or {}),
-            ssh=SSHConfig(**ssh or {}),
-            logging=LoggingConfig(**logging or {}),
-            core=CoreConfig(**core or {}),
-            runner=RunnerConfig(**runner or {}),
-            user_defined=user_defined or {},
-        )
+        pass
 
     @classmethod
     def from_file(
@@ -287,30 +198,7 @@ class Config:
         runner: Optional[Dict[str, Any]] = None,
         user_defined: Optional[Dict[str, Any]] = None,
     ) -> "Config":
-        inventory = inventory or {}
-        ssh = ssh or {}
-        logging = logging or {}
-        core = core or {}
-        runner = runner or {}
-        user_defined = user_defined or {}
-        with open(config_file, "r") as f:
-            yml = ruamel.yaml.YAML(typ="safe")
-            data = yml.load(f)
-        return cls(
-            inventory=InventoryConfig(**{**data.get("inventory", {}), **inventory}),
-            ssh=SSHConfig(**{**data.get("ssh", {}), **ssh}),
-            logging=LoggingConfig(**{**data.get("logging", {}), **logging}),
-            core=CoreConfig(**{**data.get("core", {}), **core}),
-            runner=RunnerConfig(**{**data.get("runner", {}), **runner}),
-            user_defined={**data.get("user_defined", {}), **user_defined},
-        )
+        pass
 
     def dict(self) -> Dict[str, Any]:
-        return {
-            "inventory": self.inventory.dict(),
-            "ssh": self.ssh.dict(),
-            "logging": self.logging.dict(),
-            "core": self.core.dict(),
-            "runner": self.runner.dict(),
-            "user_defined": self.user_defined,
-        }
+        pass

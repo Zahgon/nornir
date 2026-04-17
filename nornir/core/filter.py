@@ -69,45 +69,11 @@ class F(F_BASE):
 
     @staticmethod
     def _verify_rule(data: Any, rule: str, value: Any) -> bool:
-        operator = "__{}__".format(rule)
-        if hasattr(data, operator):
-            return getattr(data, operator)(value) is True
-
-        if hasattr(data, rule):
-            if callable(getattr(data, rule)):
-                return bool(getattr(data, rule)(value))
-            return bool(getattr(data, rule) == value)
-
-        if rule == "in":
-            return bool(data in value)
-
-        if rule == "any":
-            if isinstance(data, list):
-                return any(x in data for x in value)
-            return any(x == data for x in value)
-
-        if rule == "all":
-            if isinstance(data, list):
-                return all(x in data for x in value)
-
-            # it doesn't make sense to check a single value meets more than one case
-            return False
-
-        return bool(data.get(rule) == value)
+        pass
 
     @staticmethod
     def _verify_rules(data: Any, rule: List[str], value: Any) -> bool:
-        if len(rule) > 1:
-            try:
-                return F._verify_rules(data.get(rule[0], {}), rule[1:], value)
-            except AttributeError:
-                return False
-
-        elif len(rule) == 1:
-            return F._verify_rule(data, rule[0], value)
-
-        else:
-            raise Exception("I don't know how I got here:\n{}\n{}\n{}".format(data, rule, value))
+        pass
 
 
 class NOT_F(F):

@@ -60,16 +60,7 @@ class Task:
         self.processors = processors
 
     def copy(self) -> "Task":
-        return Task(
-            self.task,
-            self.nornir,
-            self.global_dry_run,
-            self.processors,
-            self.name,
-            self.severity_level,
-            self.parent_task,
-            **self.params,
-        )
+        pass
 
     def __repr__(self) -> str:
         return self.name
@@ -87,53 +78,7 @@ class Task:
         Returns:
             host (:obj:`nornir.core.task.MultiResult`): Results of the task and its subtasks
         """
-        self.host = host
-
-        if self.parent_task is not None:
-            self.processors.subtask_instance_started(self, host)
-        else:
-            self.processors.task_instance_started(self, host)
-        try:
-            logger.debug("Host %r: running task %r", self.host.name, self.name)
-            r = self.task(self, **self.params)
-            if not isinstance(r, Result):
-                r = Result(host=host, result=r)
-
-        except NornirSubTaskError as e:
-            tb = traceback.format_exc()
-            logger.error(
-                "Host %r: task %r failed with traceback:\n%s",
-                self.host.name,
-                self.name,
-                tb,
-            )
-            r = Result(host, exception=e, result=str(e), failed=True)
-
-        except Exception as e:
-            tb = traceback.format_exc()
-            logger.error(
-                "Host %r: task %r failed with traceback:\n%s",
-                self.host.name,
-                self.name,
-                tb,
-            )
-            r = Result(host, exception=e, result=tb, failed=True)
-
-        r.name = self.name
-
-        if r.severity_level == DEFAULT_SEVERITY_LEVEL:
-            if r.failed:
-                r.severity_level = logging.ERROR
-            else:
-                r.severity_level = self.severity_level
-
-        self.results.insert(0, r)
-
-        if self.parent_task is not None:
-            self.processors.subtask_instance_completed(self, host, self.results)
-        else:
-            self.processors.task_instance_completed(self, host, self.results)
-        return self.results
+        pass
 
     def run(self, task: Callable[..., Any], **kwargs: Any) -> "MultiResult":
         """
@@ -147,38 +92,13 @@ class Task:
 
         This method will ensure the subtask is run only for the host in the current thread.
         """
-        if not self.host:
-            msg = (
-                "You have to call this after setting host and nornir attributes. ",
-                "You probably called this from outside a nested task",
-            )
-            raise Exception(msg)
-
-        if "severity_level" not in kwargs:
-            kwargs["severity_level"] = self.severity_level
-
-        run_task = Task(
-            task,
-            self.nornir,
-            global_dry_run=self.global_dry_run,
-            processors=self.processors,
-            parent_task=self,
-            **kwargs,
-        )
-        r = run_task.start(self.host)
-        self.results.append(r[0] if len(r) == 1 else cast("Result", r))
-
-        if r.failed:
-            # Without this we will keep running the grouped task
-            raise NornirSubTaskError(task=run_task, result=r)
-
-        return r
+        pass
 
     def is_dry_run(self, override: Optional[bool] = None) -> bool:
         """
         Returns whether current task is a dry_run or not.
         """
-        return override if override is not None else self.global_dry_run
+        pass
 
 
 class Result:
@@ -263,20 +183,19 @@ class MultiResult(List[Result]):
     @property
     def failed(self) -> bool:
         """If ``True`` at least a task failed."""
-        return any(h.failed for h in self)
+        pass
 
     @property
     def changed(self) -> bool:
         """If ``True`` at least a task changed the system."""
-        return any(h.changed for h in self)
+        pass
 
     def raise_on_error(self) -> None:
         """
         Raises:
             :obj:`nornir.core.exceptions.NornirExecutionError`: When at least a task failed
         """
-        if self.failed:
-            raise NornirExecutionError(self)
+        pass
 
 
 class AggregatedResult(Dict[str, MultiResult]):
@@ -295,17 +214,16 @@ class AggregatedResult(Dict[str, MultiResult]):
     @property
     def failed(self) -> bool:
         """If ``True`` at least a host failed."""
-        return any(h.failed for h in self.values())
+        pass
 
     @property
     def failed_hosts(self) -> Dict[str, "MultiResult"]:
         """Hosts that failed during the execution of the task."""
-        return {h: r for h, r in self.items() if r.failed}
+        pass
 
     def raise_on_error(self) -> None:
         """
         Raises:
             :obj:`nornir.core.exceptions.NornirExecutionError`: When at least a task failed
         """
-        if self.failed:
-            raise NornirExecutionError(self)
+        pass

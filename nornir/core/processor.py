@@ -61,25 +61,19 @@ class Processors(List[Processor]):
     """
 
     def task_started(self, task: Task) -> None:
-        for p in self:
-            p.task_started(task)
+        pass
 
     def task_completed(self, task: Task, result: AggregatedResult) -> None:
-        for p in self:
-            p.task_completed(task, result)
+        pass
 
     def task_instance_started(self, task: Task, host: Host) -> None:
-        for p in self:
-            p.task_instance_started(task, host)
+        pass
 
     def task_instance_completed(self, task: Task, host: Host, result: MultiResult) -> None:
-        for p in self:
-            p.task_instance_completed(task, host, result)
+        pass
 
     def subtask_instance_started(self, task: Task, host: Host) -> None:
-        for p in self:
-            p.subtask_instance_started(task, host)
+        pass
 
     def subtask_instance_completed(self, task: Task, host: Host, result: MultiResult) -> None:
-        for p in self:
-            p.subtask_instance_completed(task, host, result)
+        pass

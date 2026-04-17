@@ -14,10 +14,7 @@ class SerialRunner:
         pass
 
     def run(self, task: Task, hosts: List[Host]) -> AggregatedResult:
-        result = AggregatedResult(task.name)
-        for host in hosts:
-            result[host.name] = task.copy().start(host)
-        return result
+        pass
 
 
 class ThreadedRunner:
@@ -32,14 +29,4 @@ class ThreadedRunner:
         self.num_workers = num_workers
 
     def run(self, task: Task, hosts: List[Host]) -> AggregatedResult:
-        result = AggregatedResult(task.name)
-        futures = []
-        with ThreadPoolExecutor(self.num_workers) as pool:
-            for host in hosts:
-                future = pool.submit(task.copy().start, host)
-                futures.append(future)
-
-        for future in futures:
-            worker_result = future.result()
-            result[worker_result.host.name] = worker_result
-        return result
+        pass

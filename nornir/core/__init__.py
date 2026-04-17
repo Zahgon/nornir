@@ -62,14 +62,14 @@ class Nornir:
         Given a list of Processor objects return a copy of the nornir object with the processors
         assigned to the copy. The original object is left unmodified.
         """
-        return Nornir(**{**self._clone_parameters(), **{"processors": Processors(processors)}})
+        pass
 
     def with_runner(self, runner: RunnerPlugin) -> "Nornir":
         """
         Given a runner return a copy of the nornir object with the runner
         assigned to the copy. The original object is left unmodified.
         """
-        return Nornir(**{**self._clone_parameters(), **{"runner": runner}})
+        pass
 
     def filter(self, *args: Any, **kwargs: Any) -> "Nornir":
         """
@@ -78,9 +78,7 @@ class Nornir:
         Returns:
             :obj:`Nornir`: A new object with same configuration as ``self`` but filtered inventory.
         """
-        b = Nornir(**self._clone_parameters())
-        b.inventory = self.inventory.filter(*args, **kwargs)
-        return b
+        pass
 
     def run(
         self,
@@ -109,83 +107,26 @@ class Nornir:
         Returns:
             :obj:`nornir.core.task.AggregatedResult`: results of each execution
         """
-        run_task = Task(
-            task,
-            self,
-            global_dry_run=self.data.dry_run,
-            name=name,
-            processors=self.processors,
-            **kwargs,
-        )
-        self.processors.task_started(run_task)
-
-        run_on = []
-        if on_good:
-            for hostname, host in self.inventory.hosts.items():
-                if hostname not in self.data.failed_hosts:
-                    run_on.append(host)
-        if on_failed:
-            for hostname, host in self.inventory.hosts.items():
-                if hostname in self.data.failed_hosts:
-                    run_on.append(host)
-
-        num_hosts = len(run_on)
-        if num_hosts:
-            logger.info(
-                "Running task %r with args %s on %d hosts",
-                run_task.name,
-                kwargs,
-                num_hosts,
-            )
-        else:
-            logger.warning("Task %r has not been run – 0 hosts selected", run_task.name)
-
-        result = self.runner.run(run_task, run_on)
-
-        raise_on_error = (
-            raise_on_error if raise_on_error is not None else self.config.core.raise_on_error
-        )
-        if raise_on_error:
-            result.raise_on_error()
-        else:
-            self.data.failed_hosts.update(result.failed_hosts.keys())
-
-        self.processors.task_completed(run_task, result)
-
-        return result
+        pass
 
     def dict(self) -> Dict[str, Any]:
         """Return a dictionary representing the object."""
-        return {"data": self.data.dict(), "inventory": self.inventory.dict()}
+        pass
 
     def close_connections(self, on_good: bool = True, on_failed: bool = False) -> None:
-        def close_connections_task(task: Task) -> None:
-            task.host.close_connections()
-
-        self.run(task=close_connections_task, on_good=on_good, on_failed=on_failed)
+        pass
 
     @property
     def runner(self) -> RunnerPlugin:
-        if self._runner:
-            return self._runner
-
-        raise PluginNotRegistered("Runner plugin not registered")
+        pass
 
     def _clone_parameters(self) -> Dict[str, Any]:
-        return {
-            "data": self.data,
-            "inventory": self.inventory,
-            "config": self.config,
-            "processors": self.processors,
-            "runner": self._runner,
-        }
+        pass
 
     @classmethod
     def get_validators(cls) -> Generator[Callable[["Nornir"], "Nornir"], None, None]:
-        yield cls.validate
+        pass
 
     @classmethod
     def validate(cls, v: "Nornir") -> "Nornir":
-        if not isinstance(v, cls):
-            raise ValueError(f"Nornir: Nornir expected not {type(v)}")
-        return v
+        pass

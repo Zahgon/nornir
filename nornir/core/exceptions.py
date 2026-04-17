@@ -53,7 +53,7 @@ class NornirExecutionError(Exception):
         """
         Hosts that failed to complete the task
         """
-        return {k: v for k, v in self.result.items() if v.failed}
+        pass
 
     def __str__(self) -> str:
         text = "\n"

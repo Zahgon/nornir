@@ -39,22 +39,10 @@ class BaseAttributes:
 
     @classmethod
     def schema(cls) -> Dict[str, Any]:
-        return {
-            "hostname": "str",
-            "port": "int",
-            "username": "str",
-            "password": "str",
-            "platform": "str",
-        }
+        pass
 
     def dict(self) -> Dict[str, Any]:
-        return {
-            "hostname": object.__getattribute__(self, "hostname"),
-            "port": object.__getattribute__(self, "port"),
-            "username": object.__getattribute__(self, "username"),
-            "password": object.__getattribute__(self, "password"),
-            "platform": object.__getattribute__(self, "platform"),
-        }
+        pass
 
 
 class ConnectionOptions(BaseAttributes):
@@ -80,16 +68,10 @@ class ConnectionOptions(BaseAttributes):
 
     @classmethod
     def schema(cls) -> Dict[str, Any]:
-        return {
-            "extras": {"$key": "$value"},
-            **super().schema(),
-        }
+        pass
 
     def dict(self) -> Dict[str, Any]:
-        return {
-            "extras": self.extras,
-            **super().dict(),
-        }
+        pass
 
 
 class ParentGroups(List["Group"]):
@@ -107,9 +89,7 @@ class ParentGroups(List["Group"]):
         :param group: Parent Group object to add
         :return: None
         """
-        # only add the group if it doesn't exist
-        if not self.__contains__(group):
-            self.append(group)
+        pass
 
 
 class InventoryElement(BaseAttributes):
@@ -139,20 +119,10 @@ class InventoryElement(BaseAttributes):
 
     @classmethod
     def schema(cls) -> Dict[str, Any]:
-        return {
-            "groups": ["$group_name"],
-            "data": {"$key": "$value"},
-            "connection_options": {"$connection_type": ConnectionOptions.schema()},
-            **super().schema(),
-        }
+        pass
 
     def dict(self) -> Dict[str, Any]:
-        return {
-            "groups": [g.name for g in self.groups],
-            "data": self.data,
-            "connection_options": {k: v.dict() for k, v in self.connection_options.items()},
-            **super().dict(),
-        }
+        pass
 
     def extended_groups(self) -> List["Group"]:
         """
@@ -219,18 +189,10 @@ class Defaults(BaseAttributes):
 
     @classmethod
     def schema(cls) -> Dict[str, Any]:
-        return {
-            "data": {"$key": "$value"},
-            "connection_options": {"$connection_type": ConnectionOptions.schema()},
-            **super().schema(),
-        }
+        pass
 
     def dict(self) -> Dict[str, Any]:
-        return {
-            "data": self.data,
-            "connection_options": {k: v.dict() for k, v in self.connection_options.items()},
-            **super().dict(),
-        }
+        pass
 
 
 class Host(InventoryElement):
@@ -267,70 +229,39 @@ class Host(InventoryElement):
         """
         Returns the data associated with the object including inherited data
         """
-        processed = []
-        result = {}
-        for k, v in self.data.items():
-            processed.append(k)
-            result[k] = v
-        for g in self.extended_groups():
-            for k, v in g.data.items():
-                if k not in processed:
-                    processed.append(k)
-                    result[k] = v
-        for k, v in self.defaults.data.items():
-            if k not in processed:
-                processed.append(k)
-                result[k] = v
-        return result
+        pass
 
     @classmethod
     def schema(cls) -> Dict[str, Any]:
-        return {
-            "name": "str",
-            "connection_options": {"$connection_type": ConnectionOptions.schema()},
-            **super().schema(),
-        }
+        pass
 
     def dict(self) -> Dict[str, Any]:
-        return {
-            "name": self.name,
-            "connection_options": {k: v.dict() for k, v in self.connection_options.items()},
-            **super().dict(),
-        }
+        pass
 
     def keys(self) -> KeysView[str]:
         """Returns the keys of the attribute ``data`` and of the parent(s) groups."""
-        return self.extended_data().keys()
+        pass
 
     def values(self) -> ValuesView[Any]:
         """Returns the values of the attribute ``data`` and of the parent(s) groups."""
-        return self.extended_data().values()
+        pass
 
     def items(self) -> ItemsView[str, Any]:
         """
         Returns all the data accessible from a device, including
         the one inherited from parent groups
         """
-        return self.extended_data().items()
+        pass
 
     def has_parent_group(self, group: Union[str, "Group"]) -> bool:
         """Returns whether the object is a child of the :obj:`Group` ``group``"""
-        if isinstance(group, str):
-            return self._has_parent_group_by_name(group)
-
-        return self._has_parent_group_by_object(group)
+        pass
 
     def _has_parent_group_by_name(self, group: str) -> bool:
-        for g in self.groups:
-            if g.name == group or g.has_parent_group(group):
-                return True
-        return False
+        pass
 
     def _has_parent_group_by_object(self, group: "Group") -> bool:
-        for g in self.groups:
-            if g is group or g.has_parent_group(group):
-                return True
-        return False
+        pass
 
     def __getitem__(self, item: str) -> Any:
         try:
@@ -398,61 +329,10 @@ class Host(InventoryElement):
             return default
 
     def get_connection_parameters(self, connection: Optional[str] = None) -> ConnectionOptions:
-        if not connection:
-            d = ConnectionOptions(
-                hostname=self.hostname,
-                port=self.port,
-                username=self.username,
-                password=self.password,
-                platform=self.platform,
-                extras={},
-            )
-        else:
-            r = self._get_connection_options_recursively(connection)
-            if r is not None:
-                d = ConnectionOptions(
-                    hostname=r.hostname if r.hostname is not None else self.hostname,
-                    port=r.port if r.port is not None else self.port,
-                    username=r.username if r.username is not None else self.username,
-                    password=r.password if r.password is not None else self.password,
-                    platform=r.platform if r.platform is not None else self.platform,
-                    extras=r.extras if r.extras is not None else {},
-                )
-            else:
-                d = ConnectionOptions(
-                    hostname=self.hostname,
-                    port=self.port,
-                    username=self.username,
-                    password=self.password,
-                    platform=self.platform,
-                    extras={},
-                )
-        return d
+        pass
 
     def _get_connection_options_recursively(self, connection: str) -> Optional[ConnectionOptions]:
-        p = self.connection_options.get(connection)
-        if p is None:
-            p = ConnectionOptions(None, None, None, None, None, None)
-
-        for g in self.groups:
-            sp = g._get_connection_options_recursively(connection)
-            if sp is not None:
-                p.hostname = p.hostname if p.hostname is not None else sp.hostname
-                p.port = p.port if p.port is not None else sp.port
-                p.username = p.username if p.username is not None else sp.username
-                p.password = p.password if p.password is not None else sp.password
-                p.platform = p.platform if p.platform is not None else sp.platform
-                p.extras = p.extras if p.extras is not None else sp.extras
-
-        sp = self.defaults.connection_options.get(connection, None)
-        if sp is not None:
-            p.hostname = p.hostname if p.hostname is not None else sp.hostname
-            p.port = p.port if p.port is not None else sp.port
-            p.username = p.username if p.username is not None else sp.username
-            p.password = p.password if p.password is not None else sp.password
-            p.platform = p.platform if p.platform is not None else sp.platform
-            p.extras = p.extras if p.extras is not None else sp.extras
-        return p
+        pass
 
     def get_connection(self, connection: str, configuration: Config) -> Any:
         """
@@ -471,19 +351,7 @@ class Host(InventoryElement):
         Returns:
             An already established connection
         """
-        if connection not in self.connections:
-            conn = self.get_connection_parameters(connection)
-            self.open_connection(
-                connection=connection,
-                configuration=configuration,
-                hostname=conn.hostname,
-                port=conn.port,
-                username=conn.username,
-                password=conn.password,
-                platform=conn.platform,
-                extras=conn.extras,
-            )
-        return self.connections[connection].connection
+        pass
 
     def open_connection(
         self,
@@ -509,49 +377,15 @@ class Host(InventoryElement):
         Returns:
             An already established connection
         """
-        conn_name = connection
-        existing_conn = self.connections.get(conn_name)
-        if existing_conn is not None:
-            raise ConnectionAlreadyOpen(conn_name)
-
-        plugin = ConnectionPluginRegister.get_plugin(conn_name)
-        conn_obj = plugin()
-        if default_to_host_attributes:
-            conn_params = self.get_connection_parameters(conn_name)
-            hostname = hostname if hostname is not None else conn_params.hostname
-            username = username if username is not None else conn_params.username
-            password = password if password is not None else conn_params.password
-            port = port if port is not None else conn_params.port
-            platform = platform if platform is not None else conn_params.platform
-            extras = extras if extras is not None else conn_params.extras
-
-        conn_obj.open(
-            hostname=hostname,
-            username=username,
-            password=password,
-            port=port,
-            platform=platform,
-            extras=extras,
-            configuration=configuration,
-        )
-        self.connections[conn_name] = conn_obj
-        return conn_obj
+        pass
 
     def close_connection(self, connection: str) -> None:
         """Close the connection"""
-        conn_name = connection
-        if conn_name not in self.connections:
-            raise ConnectionNotOpen(conn_name)
-
-        conn_obj = self.connections.pop(conn_name)
-        if conn_obj is not None:
-            conn_obj.close()
+        pass
 
     def close_connections(self) -> None:
         # Decouple deleting dictionary elements from iterating over connections dict
-        existing_conns = list(self.connections.keys())
-        for connection in existing_conns:
-            self.close_connection(connection)
+        pass
 
 
 class Group(Host):
@@ -595,18 +429,7 @@ class Inventory:
         filter_func: Optional[FilterObj] = None,
         **kwargs: Any,
     ) -> "Inventory":
-        filter_func = filter_obj or filter_func
-        if filter_func:
-            filtered = Hosts({n: h for n, h in self.hosts.items() if filter_func(h, **kwargs)})
-        else:
-            filtered = Hosts(
-                {
-                    n: h
-                    for n, h in self.hosts.items()
-                    if all(h.get(k) == v for k, v in kwargs.items())
-                }
-            )
-        return Inventory(hosts=filtered, groups=self.groups, defaults=self.defaults)
+        pass
 
     def __len__(self) -> int:
         return self.hosts.__len__()
@@ -616,29 +439,17 @@ class Inventory:
         Returns set of hosts that belongs to a group including those that belong
         indirectly via inheritance
         """
-        hosts: Set[Host] = set()
-        for host in self.hosts.values():
-            if host.has_parent_group(group):
-                hosts.add(host)
-        return hosts
+        pass
 
     @classmethod
     def schema(cls) -> Dict[str, Any]:
         """
         Return serialized dictionary of inventory
         """
-        return {
-            "hosts": {"$name": Host.schema()},
-            "groups": {"$group": Group.schema()},
-            "defaults": Defaults.schema(),
-        }
+        pass
 
     def dict(self) -> Dict[str, Any]:
         """
         Return serialized dictionary of inventory
         """
-        return {
-            "hosts": {n: h.dict() for n, h in self.hosts.items()},
-            "groups": {n: g.dict() for n, g in self.groups.items()},
-            "defaults": self.defaults.dict(),
-        }
+        pass
